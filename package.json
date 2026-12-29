@@ -1,0 +1,12 @@
+{
+  "name": "chatgpt-universal-exporter",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/exporter.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "29.1.1",
+    "jszip": "3.10.1"
+  },
+  "version": "2.0.0"
+}

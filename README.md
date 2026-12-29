@@ -1,43 +1,93 @@
-# ChatGPT Universal Exporter
+# ChatGPT 对话导出器 · 2.0.0
 
-A Tampermonkey userscript workspace for exporting ChatGPT conversations to ZIP with JSON and Markdown.
+把 ChatGPT 对话、上传附件和生成文件保存到电脑，解压后可以离线搜索和阅读。支持按时间、项目和正文筛选，分批导出，以及利用旧备份中已有的副本找回缺失文件。
 
-Current imported version: **1.0.9-selective-retry-failed**
+**[安装或下载 2.0.0](https://raw.githubusercontent.com/yehuioc/chatgpt-universal-exporter/main/ChatGPT_Universal_Exporter.user.js)** · [查看脚本](ChatGPT_Universal_Exporter.user.js) · [English quick start](#english-quick-start)
 
-## Features
+## 安装与第一次备份
 
-- Personal/team conversation export.
-- Selective export: load the conversation list first, then fetch only selected conversation details.
-- JSON + Markdown output.
-- Retry/backoff handling and failure manifests.
-- Workspace ID detection for supported team-space flows.
+1. 在桌面浏览器中安装 [Tampermonkey](https://www.tampermonkey.net/)，按浏览器提示启用用户脚本。
+2. 打开上方安装链接，确认脚本版本为 **2.0.0**。如果浏览器只下载了文件，在 Tampermonkey 的「管理面板 → 实用工具 → 从文件导入」中选择它。
+3. 从 1.0.9 升级时，旧脚本的名称不同。请停用旧版，只保留一份启用的导出器。此版本关闭自动更新，后续升级需重新安装。
+4. 刷新 [ChatGPT](https://chatgpt.com/)，在页面右侧的悬浮球展开「导出对话」。确认所在空间，选择「完整备份 → 选择对话」，先勾选一条不敏感的对话。
+5. 保留原始 JSON 和离线阅读器，按需选择附件。下载 ZIP 后先解压，再双击 `打开我.html`，检查正文、搜索和附件。
 
-## Install
+日常使用只需要用户脚本和浏览器。脚本管理器按脚本头声明从 cdnjs 加载 JSZip 3.10.1。请勿在公开问题中上传私人备份、登录信息或原始 JSON。
 
-Install a userscript manager such as Tampermonkey, then import:
+## English quick start
 
-`ChatGPT_Universal_Exporter.user.js`
+[Install the userscript](https://raw.githubusercontent.com/yehuioc/chatgpt-universal-exporter/main/ChatGPT_Universal_Exporter.user.js) in Tampermonkey, confirm version **2.0.0** and refresh ChatGPT. Disable any older copy, especially the differently named 1.0.9 version. Updates are manual.
 
-## Upstream attribution
+The interface is in Chinese. Open the floating button and choose **完整备份** (full backup) → **选择对话** (select chats). Keep JSON and the offline reader enabled. Extract the ZIP and open `打开我.html` locally. Choose **写入本地目录** to resume a large export later in a supported browser. For an existing archive, **备份修复** (repair) checks local copies first. Online recovery is optional.
 
-This repository preserves the userscript's original metadata:
+## 选哪一个入口
 
-- Author: **huhu**
-- License declaration: **MIT**
-- Upstream metadata points to the original GreasyFork / `huhusmang/ChatGPT-Exporter` source.
+| 目标 | 入口 | 默认内容 |
+| --- | --- | --- |
+| 保留原始材料，方便将来补缺 | 完整备份 → 选择对话或导出全部 | 原始 JSON、Markdown、上传文件、生成文档和代码、生成图片、离线阅读器 |
+| 为个人记忆挑选对话 | 记忆提炼 → 筛选与预览，或从已有 ZIP 筛选 | 原始 JSON、Markdown、AgentV2 提炼数据、离线阅读器，不下载附件 |
+| 找回旧包漏掉的内容 | 备份修复 → 打开已有 ZIP | 优先使用本地已有内容，在线补缺需要主动勾选 |
 
-This repository is a maintained copy/adaptation workspace; upstream attribution should remain intact.
+各类内容都可以单独开关。第一次做大备份，建议在保存方式中选择「写入本地目录」。只想读文字时，单选「离线阅读器」即可搜索和浏览。想保留完整分支、日后离线补缺，请同时选「原始 JSON」。
 
-## Support
+## 从旧 ZIP 找回文件
 
-If this tool saves you time and you would like to support ongoing maintenance, you can buy me a coffee ☕.
+1. 选择原来的空间，进入「备份修复」，打开导出器创建的 ZIP。脚本在本地读取目录和正文，不覆盖原包。可识别 1.6、1.7 和 2.0 的备份结构。
+2. 选「有本地恢复候选」，点击标题查看缺件。先保持「从当前空间在线补缺」关闭。要找回全部类型的生成文件，文档和图片两项都要选。
+3. 只想取回这些对话，就全选当前结果。如需生成包含原包其他对话的合并备份，请将筛选改回「全部记录」，清空其他条件，再全选。导出范围为全部已勾选的对话，筛选外的勾选也计入。
+4. 要请求缺正文和剩余缺件，先确认已登录原账号及对应空间，再勾选在线补缺。失效、无权限和已删除的资源可能无法恢复。完成后查阅 `导出结果.md` 和 `备份清单.json`。未选的附件与尝试后失败的附件分开记录。
 
-**Sponsor link: coming soon.**
+本地补缺先用同一对话的文件，再按消息 ID、时间、父节点、消息内容、此前的用户消息 ID 序列及生成文件路径寻找其他对话的副本。读取时核对文件完整性，遇到内容摘要冲突会放弃复用。`via` 记录本包复用、共享恢复或在线获取，`from` 标明共享来源。不同引用内容完全相同时，按 SHA-256 只保存一份文件，各对话保留名称和消息位置。候选数字是引用数，可能大于不同文件的数量。
 
-See [SPONSORING.md](SPONSORING.md).
+## 如何挑选记忆材料
 
-## Notes
+- 旧 ZIP 已有正文可以直接筛选。「记忆提炼 → 从已有 ZIP 筛选」默认显示有正文的对话。修复模式默认保留缺正文项，字数和轮数门槛不会把它们隐藏。
+- 在线先用时间、项目或标题缩小范围，再点「统计候选正文」。正文搜索只匹配已经读取的内容。点击单个标题也可以读取该条。已取正文只在本次选择、导出期间复用，关闭窗口重新进入需重新读取。
+- 点击标题查看首问、最长发言、最近三轮、分支位置、附件和建议原因。可以切换到「只看我的发言」或「当前分支全文」。纯上传算一轮，用户输入字数不计占位文字。全文体积是当前分支可见文本的 UTF-8 字节数，不含附件。
+- 先按「独立新增字数」或「我的字数」降序看长发言。建议排除默认只标记单轮、用户输入不超过 50 字且没有附件的普通对话，自动任务和有隐私标记的对话另列待判断。上限设为 0 可关闭短问规则。标记本身不取消勾选。可手动保留、批量取消当前结果中的建议排除项，或按名称保存筛选条件。勾选和手动保留只在当前窗口内生效。
+- 全选作用于当前筛选结果，包含尚未翻出的条目。Shift 点复选框可连续勾选。「只看已选」方便跨项目核对。清空条件保留勾选，「清除选择」才取消全部。
+- 共享消息按相同消息 ID、时间、角色和文本识别。统计时按已读对话计算，最终只在导出成功取得正文的所选对话间重新分配，按创建时间和 ID 确定首次归属。它是去重依据，无法证明哪条对话在平台上最初创建了分支。单独导出一个分支会保留它的上下文。
 
-The imported userscript currently retains its upstream `@downloadURL` and `@updateURL` metadata.
-If this repository later becomes the canonical distribution point, those metadata fields should be
-reviewed before publishing a GitHub-hosted install link.
+## 保存、停止与恢复
+
+**写入本地目录**需要浏览器提供目录选择能力。选择父目录并允许写入后，脚本新建 `ChatGPT-日期-随机标识` 子目录。任务进度保存在子目录，附件写入期间还会暂存当前对话的进度。刷新页面后从导出首页点「继续目录任务」，选择这个子目录，按提示重新授权。修复任务继续时要重选原 ZIP。在线任务须使用原空间。浏览器本地记录只能提示最近一个未完成目录，其他任务也可手动选择目录恢复。
+
+- 「继续导出」核对已保存文件的 SHA-256，跳过完整项，重试缺项。未保留原始 JSON 时，重建部分内容可能要重新读取正文。
+- 「整理已有内容」只用目录中可核对的材料生成索引和报告，不请求网络。可以日后再继续。
+- 「放弃任务」确认后移除进度记录，保留已保存的正文和文件。请勿手工编辑进度文件。
+- 「停止并保存」会停止后续请求，并整理已取得的内容。请求串行执行，保留间隔、超时和限流退避。连续三次网络失败、登录失效或持续限流会暂停批次。单条普通错误单独记录。
+
+**下载 ZIP**适合小批次。生成和下载需要浏览器内存。打包前关页会丢失本轮未保存内容。确认浏览器已实际保存文件后，再点「已保存，记入增量历史」。目录模式在完成写入后自动记录。历史只覆盖该空间、该更新时间、相应格式的完整项，旧记录缺少格式信息时会重新核对。修复旧包不会把旧内容登记为本次在线备份成功。增量包只含本次导出的内容，应保留此前的包。
+
+## 阅读与目录结构
+
+解压 ZIP 后或在任务目录中双击 `打开我.html`。可全文搜索、按时间浏览、只看用户消息、隐藏共享历史、查看缺件、跳转到附件。正文作为文本显示，保留 Markdown 语法，阅读器无须启动服务。保持目录相对位置不变。
+
+| 位置 | 用途 |
+| --- | --- |
+| `备份清单.json`、`导出结果.md` | 记录所选格式、文件路径和摘要、缺件、待处理对话、来源、去重与耗时 |
+| `对话正文/`、`原始数据/` | 当前分支可见正文和完整原始对话，后者可能含未展示分支及其他元数据 |
+| `生成文件/文档/`、`生成文件/图片/`、`上传文件/` | 附件实体，重复内容共用一份 |
+| `AgentV2/` | 每个对话一份结构化提炼材料 |
+| `阅读数据/` | 目录模式不选原始 JSON 但需要阅读器或 AgentV2 时，保存重建所需的可见消息 |
+
+输出包含私人对话。导出器不提供云同步或在线分类。浏览器本地保存预设、增量记录、悬浮按钮位置和未完成目录提示，未保存登录令牌。旧 ZIP 支持普通 STORE 与 DEFLATE 条目，单成员上限 512 MiB，需要浏览器支持相应解压能力。ZIP64、加密与分卷包不在支持范围。当前账号能够列出和读取的范围决定可导出范围。
+
+## 可选的结构化数据
+
+勾选「AgentV2 提炼数据」可导出结构化对话材料，供兼容工具后续处理。开启「提炼时共享消息只计一次」会保留可见消息，并将重复上下文的 `include_for_distillation` 标为 `false`。需要追溯不可见父节点时请同时保留原始 JSON。此仓库仅提供导出端。
+
+## 离线测试
+
+开发测试使用 Node.js 24、合成对话、模拟网络和模拟目录。在仓库根目录运行以下命令。
+
+```sh
+npm install --ignore-scripts
+npm test
+```
+
+测试覆盖筛选、附件恢复、离线阅读、目录续传和失败处理。登录账号的权限、真实文件下载和浏览器授权仍取决于实际环境。可选命令 `node tests/inspect-backup.cjs "backup.zip"` 只读检查已有备份，输出汇总统计。
+
+## 来源与署名
+
+本项目是社区维护的改编版，与 OpenAI 无隶属关系。保留上游作者 **huhu** 的署名和 MIT 许可声明，详见 [NOTICE.md](NOTICE.md)。
